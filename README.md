@@ -4,7 +4,7 @@
 замедление, зум, вспышки, серии DOUBLE/TRIPLE KILL, музыка под бит, стили, переходы, интро, формат 9:16.
 
 ## Открыть онлайн
-Работает прямо в браузере (лучше Chrome или Edge): **https://roanmarley.github.io/killcut/**
+Работает прямо в браузере (лучше Chrome или Edge): **https://roanmarley.github.io/montash/**
 
 ## Установить на компьютер
 1. Скачай `KillCut-Installer.zip` во вкладке **Releases** справа.
