@@ -4,6 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#1a1d24;--panel:#242833;--ink:#eef0f4;--dim:#9aa1b0;--acc:#ffb020;--hit:#e8433a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg:#eceef2;--panel:#fff;--ink:#16181d;--dim:#5b6170;color-scheme:light}body.drop main{outline:3px dashed var(--acc);outline-offset:-6px}.upd{background:var(--acc);color:#1a1d24;padding:8px 12px;border-radius:4px}.upd a{color:inherit;font-weight:600}
 *{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Rubik,system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:20px}h1{font:400 clamp(28px,6vw,48px)/1 "Russo One",Impact,sans-serif;margin:8px 0 4px}
 p.sub{color:var(--dim);margin:0 0 20px}section{background:var(--panel);border-radius:6px;padding:16px;margin-bottom:14px;border-left:4px solid var(--acc)}
@@ -15,16 +16,17 @@ canvas{max-width:100%;max-height:70vh;display:block;border-radius:4px;background
 #clips{display:grid;gap:6px;margin-top:10px}.clip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:6px 10px;border-radius:4px}.clip img{border-radius:3px}.clip span{flex:1;min-width:160px}
 #status{color:var(--dim);margin-top:8px}
 </style></head><body><main>
-<h1>KillCut</h1><p class="sub">Загрузи записи с Amazing RP — приложение само найдёт твои убийства и смонтирует мувик.</p>
+<p id="upd" hidden class="upd">Вышла новая версия KillCut. <a href="https://github.com/roanmarley/montash/releases/latest">Скачать обновление</a></p><h1>KillCut</h1><p class="sub">Загрузи записи с Amazing RP — приложение само найдёт твои убийства и смонтирует мувик.</p>
 <section><h2>1. Видео</h2><input type="file" id="files" accept="video/*" multiple>
 <div style="margin-top:10px"><canvas id="prev" width="640" height="360"></canvas></div>
 <p class="sub" style="margin:8px 0 0">Красная рамка — зона килфида. Подгони её под свой интерфейс:</p>
 <label>X% <input type="number" id="rx" value="70"></label><label>Y% <input type="number" id="ry" value="20"></label><label>Ш% <input type="number" id="rw" value="30"></label><label>В% <input type="number" id="rh" value="35"></label>
-<div><button class="sm" id="loadP">Открыть сохранённый проект</button><button class="sm" id="saveP">Сохранить проект</button></div></section>
+<div><button class="sm" id="loadP">Открыть сохранённый проект</button><button class="sm" id="saveP">Сохранить проект</button><button class="sm" id="theme">Светлая или тёмная тема</button></div><p class="sub" style="margin:8px 0 0">Или просто перетащи видео в это окно.</p></section>
 <section><h2>2. Поиск убийств</h2>
 <label>Твой ник <input type="text" id="nick" placeholder="Ivan_Petrov"></label>
 <label>Метод <select id="mode"><option value="both">килфид + выстрелы + попадания</option><option value="feed">только килфид</option><option value="audio">только звук выстрелов</option></select></label>
 <label>Чувствительность <input type="number" id="sens" value="5" min="1" max="10"></label><label>До убийства, с <input type="number" id="pre" value="3" step=".5"></label><label>После, с <input type="number" id="post" value="1.5" step=".5"></label>
+<div><label>Цвет твоей фракции <input type="color" id="team" value="#3c8cff"></label><label><input type="checkbox" id="useTeam"> пропускать тимкиллы</label><label><input type="checkbox" id="action"> добавлять погони и перестрелки</label><label><input type="checkbox" id="afk"> вырезать AFK и оставить всю активность</label></div>
 <div><button id="scan" disabled>Найти убийства</button></div><div class="bar"><i id="p1"></i></div>
 <p class="sub" style="margin:8px 0 0">Клипы можно отключать, менять порядок стрелками и править начало и конец в секундах.</p><div id="clips"></div></section>
 <section><h2>3. Монтаж</h2>
@@ -32,9 +34,10 @@ canvas{max-width:100%;max-height:70vh;display:block;border-radius:4px;background
 <label>Переход <select id="trans"><option value="fade">затемнение</option><option value="zoom">зум</option><option value="whip">whip-pan</option><option value="glitch">глитч</option></select></label>
 <label>Формат <select id="fmt"><option value="h">16:9 YouTube</option><option value="v">9:16 TikTok/Shorts</option></select></label>
 <label>Замедление <input type="number" id="slow" value="0.3" step=".05" min=".1" max="1"></label>
-<label><input type="checkbox" id="vel" checked> velocity</label><label><input type="checkbox" id="counter" checked> счётчик</label><label><input type="checkbox" id="intro" checked> интро и аутро</label><label><input type="checkbox" id="wm" checked> водяной знак</label>
+<label><input type="checkbox" id="vel" checked> velocity</label><label><input type="checkbox" id="freeze" checked> стоп-кадр</label><label><input type="checkbox" id="replay" checked> повтор</label><label><input type="checkbox" id="sfx" checked> звуки</label><label><input type="checkbox" id="counter" checked> счётчик</label><label><input type="checkbox" id="intro" checked> интро и аутро</label><label><input type="checkbox" id="wm" checked> водяной знак</label>
 <div><label>Сервер в интро <input type="text" id="srv" value="Amazing RP"></label></div>
 <div><label>Музыка <input type="file" id="music" accept="audio/*"></label><label>Громкость игры <input type="number" id="gvol" value="0.6" step=".1" min="0" max="1"></label><label>Музыки <input type="number" id="mvol" value="0.8" step=".1" min="0" max="1"></label></div>
+<div><label>Код стиля <input type="text" id="code" placeholder="вставь код друга"></label><button class="sm" id="applyS">Применить</button><button class="sm" id="copyS">Скопировать мой стиль</button></div>
 <div><label><input type="checkbox" id="batch"> отдельный мувик на каждое видео</label><label><input type="checkbox" id="best"> только лучший момент</label></div>
 <div><button id="render" disabled>Смонтировать</button></div><div class="bar"><i id="p2"></i></div>
 <div style="margin-top:10px"><canvas id="out" width="1280" height="720"></canvas></div><div id="saves" style="margin-top:10px"></div><div id="status"></div></section>
@@ -44,42 +47,54 @@ const SER=['','','DOUBLE KILL','TRIPLE KILL','QUADRA KILL','RAMPAGE'],FX={aggr:'
 const V=el('video',{playsInline:true,muted:true}),st=t=>$('status').textContent=t,bar=(id,f)=>$(id).style.width=Math.min(100,f*100)+'%';
 const seek=(v,t)=>new Promise(r=>{v.onseeked=()=>r();v.currentTime=t});
 const load=(v,u)=>v.src===u?Promise.resolve():new Promise((r,j)=>{v.onloadeddata=()=>r();v.onerror=()=>j('bad');v.src=u});
+const VER='1.1',PCT=(a,p)=>{const s=a.map(d=>d[1]).sort((x,y)=>x-y);return s[Math.floor(s.length*p)]||0};
+const segs=(a,thr,gap,min)=>{const o=[];let s=null,e=0;for(const[t,x]of a){if(x>thr){if(s===null)s=t;e=t}else if(s!==null&&t-e>gap){if(e-s>=min)o.push([s,e]);s=null}}if(s!==null&&e-s>=min)o.push([s,e]);return o};
+const pv=el('video',{muted:true,width:96,height:54});let pvImg=null,pvC=null;pv.onmouseleave=()=>{pv.pause();pv.remove();if(pvImg)pvImg.hidden=false};pv.ontimeupdate=()=>{if(pvC&&pv.currentTime>pvC.b)pv.currentTime=pvC.a};
+const hov=(img,c)=>{pvImg=img;pvC=c;pv.src=vids[c.vi].url+'#t='+c.a;img.hidden=true;img.after(pv);pv.play().catch(()=>{})};
 const reg=()=>['rx','ry','rw','rh'].map(k=>+$(k).value/100),near=(a,t,b,f)=>a.some(s=>s>=t-b&&s<=t+f),busy=b=>{$('scan').disabled=b||!vids.length;$('render').disabled=b||!clips.length};
 const ded=(ts,gap)=>{const o=[];ts.sort((a,b)=>a-b).forEach(t=>{if(!o.length||t-o.at(-1)>gap)o.push(t)});return o};
 const plural=n=>n%10==1&&n%100!=11?'убийство':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'убийства':'убийств';
 async function preview(){if(!vids.length)return;await load(V,vids[0].url);await seek(V,Math.min(5,V.duration/2));const c=$('prev').getContext('2d');c.drawImage(V,0,0,640,360);const[x,y,w,h]=reg();c.strokeStyle='#e8433a';c.lineWidth=3;c.strokeRect(x*640,y*360,w*640,h*360)}
-$('files').onchange=e=>{vids=[...e.target.files].map(f=>({f,name:f.name,url:URL.createObjectURL(f)}));busy(0);preview()};['rx','ry','rw','rh'].forEach(k=>$(k).oninput=preview);
+const setFiles=fs=>{if(!fs.length)return;vids=fs.map(f=>({f,name:f.name,url:URL.createObjectURL(f)}));busy(0);preview();st('Видео загружено: '+fs.length)};$('files').onchange=e=>setFiles([...e.target.files]);
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');setFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith('video')))});['rx','ry','rw','rh'].forEach(k=>$(k).oninput=preview);
 const decode=async f=>{try{return await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer())}catch(e){return null}};
 function peaks(buf,k,gap){const d=buf.getChannelData(0),w=Math.floor(buf.sampleRate*.02),e=[];for(let i=0;i<d.length;i+=w){let s=0;for(let j=i;j<i+w&&j<d.length;j++)s+=d[j]*d[j];e.push(Math.sqrt(s/w))}
  const m=e.reduce((a,b)=>a+b,0)/e.length,o=[];e.forEach((x,i)=>{const t=i*.02;if(x>m*k&&x>(e[i-1]||0)*1.5&&(!o.length||t-o.at(-1)>gap))o.push(t)});return o}
 $('music').onchange=async e=>{music=e.target.files[0]?await decode(e.target.files[0]):null;beats=music?peaks(music,1.4,.3):[];st(music?`Музыка загружена, долей найдено: ${beats.length}`:'Не удалось прочитать аудиофайл')};
-async function scanVideo(v,onp){await load(V,v.url);v.dur=V.duration;const c=el('canvas',{width:48,height:48}),g=c.getContext('2d',{willReadFrequently:true}),[x,y,w,h]=reg(),W=V.videoWidth,H=V.videoHeight,fd=[],red=[];let prev=null;
+async function scanVideo(v,onp){await load(V,v.url);v.dur=V.duration;const c=el('canvas',{width:48,height:48}),g=c.getContext('2d',{willReadFrequently:true}),[x,y,w,h]=reg(),W=V.videoWidth,H=V.videoHeight,fd=[],red=[];let prev=null,pt=0,pa=null;const TC=[1,3,5].map(i=>parseInt($('team').value.substr(i,2),16)),act=[];
  for(let t=0;t<V.duration;t+=.33){await seek(V,t);g.drawImage(V,x*W,y*H,w*W,h*H,0,0,48,48);const p=g.getImageData(0,0,48,48).data;
-  if(prev){let s=0;for(let i=0;i<p.length;i+=4)s+=Math.abs(p[i]-prev[i])+Math.abs(p[i+1]-prev[i+1]);fd.push([t,s/2304])}prev=p;
-  g.drawImage(V,W*.4,H*.4,W*.2,H*.2,0,0,16,16);const q=g.getImageData(0,0,16,16).data;let r=0;for(let i=0;i<1024;i+=4)r+=q[i]-(q[i+1]+q[i+2])/2;red.push([t,r/256]);onp(t/V.duration)}
+  let tm=0;for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-TC[0])+Math.abs(p[i+1]-TC[1])+Math.abs(p[i+2]-TC[2])<70)tm++;
+  if(prev){let s=0;for(let i=0;i<p.length;i+=4)s+=Math.abs(p[i]-prev[i])+Math.abs(p[i+1]-prev[i+1]);fd.push([t,s/2304,(tm-pt)/2304])}prev=p;pt=tm;
+  g.drawImage(V,W*.4,H*.4,W*.2,H*.2,0,0,16,16);const q=g.getImageData(0,0,16,16).data;let r=0;for(let i=0;i<1024;i+=4)r+=q[i]-(q[i+1]+q[i+2])/2;red.push([t,r/256]);
+  g.drawImage(V,0,0,W,H,0,0,32,18);const A=g.getImageData(0,0,32,18).data;if(pa){let s=0;for(let i=0;i<A.length;i+=4)s+=Math.abs(A[i]-pa[i]);act.push([t,s/576])}pa=A;onp(t/V.duration)}
  const med=a=>{const s=a.map(d=>d[1]).sort((x,y)=>x-y);return s[s.length>>1]||0},k=11-$('sens').value,ft=med(fd)*(2+k*.8)+8,rt=med(red)+20+k*4;
- return{feed:fd.filter(d=>d[1]>ft).map(d=>d[0]),hits:red.filter(d=>d[1]>rt).map(d=>d[0])}}
+ return{act,feed:fd.filter(d=>d[1]>ft&&!($('useTeam').checked&&d[2]>.01)).map(d=>d[0]),hits:red.filter(d=>d[1]>rt).map(d=>d[0])}}
 let ocr=null;async function getOcr(){if(ocr!==null)return ocr;try{await new Promise((r,j)=>document.head.append(el('script',{src:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',onload:r,onerror:j})));ocr=await Tesseract.createWorker('eng+rus')}catch(e){ocr=false}return ocr}
 async function hasNick(v,t,nick){const w=await getOcr();if(!w)return true;await load(V,v.url);await seek(V,t+.4);const[x,y,ww,h]=reg(),W=V.videoWidth,H=V.videoHeight,c=el('canvas',{width:ww*W*2,height:h*H*2});
  c.getContext('2d').drawImage(V,x*W,y*H,ww*W,h*H,0,0,c.width,c.height);const{data}=await w.recognize(c);return data.text.toLowerCase().includes(nick.toLowerCase())}
-async function thumb(c){await load(V,vids[c.vi].url);await seek(V,c.kills[0]);const t=el('canvas',{width:160,height:90});t.getContext('2d').drawImage(V,0,0,160,90);c.th=t.toDataURL('image/jpeg',.6)}
+async function thumb(c){await load(V,vids[c.vi].url);await seek(V,c.kills[0]??(c.a+c.b)/2);const t=el('canvas',{width:160,height:90});t.getContext('2d').drawImage(V,0,0,160,90);c.th=t.toDataURL('image/jpeg',.6)}
 $('scan').onclick=async()=>{busy(1);clips=[];const mode=$('mode').value,pre=+$('pre').value,post=+$('post').value,nick=$('nick').value.trim();
- for(let i=0;i<vids.length;i++){const v=vids[i];st('Анализ: '+v.name);const buf=mode!=='feed'?await decode(v.f):null,shots=buf?peaks(buf,1+(11-$('sens').value)*.6,.08):[];let kills;
-  if(mode==='audio'){await load(V,v.url);v.dur=V.duration;kills=ded(shots,2.5)}else{const r=await scanVideo(v,p=>bar('p1',(i+p)/vids.length));kills=ded(r.feed,1.5);
+ for(let i=0;i<vids.length;i++){const v=vids[i];st('Анализ: '+v.name);const buf=mode!=='feed'?await decode(v.f):null,shots=buf?peaks(buf,1+(11-$('sens').value)*.6,.08):[];let kills,r=null;
+  if(mode==='audio'){await load(V,v.url);v.dur=V.duration;kills=ded(shots,2.5)}else{r=await scanVideo(v,p=>bar('p1',(i+p)/vids.length));kills=ded(r.feed,1.5);
    if(mode==='both'&&(shots.length||r.hits.length))kills=kills.filter(t=>near(shots,t,2.5,.4)||near(r.hits,t,2,.5));
    if(nick){st('Ищу ник в килфиде: '+v.name);const k2=[];for(const t of kills)if(await hasNick(v,t,nick))k2.push(t);kills=k2}}
-  let g=null;for(const t of kills){if(g&&t-g.kills.at(-1)<4)g.kills.push(t);else{g={vi:i,kills:[t],on:true};clips.push(g)}}}
- for(const c of clips){c.a=Math.max(0,c.kills[0]-pre);c.b=Math.min(vids[c.vi].dur,c.kills.at(-1)+post);c.score=c.kills.length*10-(c.b-c.a)/10;await thumb(c)}
+  if(r&&$('afk').checked)segs(r.act,PCT(r.act,.5)*1.2+1,2,2).forEach(([s,e])=>clips.push({vi:i,a:Math.max(0,s-.5),b:e+1,kills:kills.filter(k=>k>=s-.5&&k<=e+1),on:true,seg:1}));
+  else{let g=null;for(const t of kills){if(g&&t-g.kills.at(-1)<4)g.kills.push(t);else{g={vi:i,kills:[t],on:true};clips.push(g)}}
+   if(r&&$('action').checked)segs(r.act,PCT(r.act,.85),1,2).filter(([s,e])=>!kills.some(k=>k>s-4&&k<e+4)).forEach(([s,e])=>clips.push({vi:i,a:s,b:Math.min(e+1,s+8),kills:[],on:true,seg:1}))}}
+ for(const c of clips){if(!c.seg){c.a=Math.max(0,c.kills[0]-pre);c.b=Math.min(vids[c.vi].dur,c.kills.at(-1)+post)}c.score=c.kills.length*10-(c.b-c.a)/10;await thumb(c)}
  bar('p1',1);drawClips();busy(0);st((clips.length?`Найдено моментов: ${clips.length}`:'Убийств не найдено. Проверь рамку килфида, ник или подними чувствительность.')+(ocr===false?' Распознавание ника здесь недоступно — оно работает в установленной версии.':''))};
 function drawClips(){const box=$('clips');box.textContent='';clips.forEach((c,i)=>{const sw=j=>()=>{if(j>=0&&j<clips.length){[clips[i],clips[j]]=[clips[j],clips[i]];drawClips()}};
  const d=el('div',{className:'clip'});box.append(d);
- d.append(el('input',{type:'checkbox',checked:c.on,onchange:e=>c.on=e.target.checked}),el('img',{src:c.th||'',width:96,height:54,alt:''}),
-  el('span',{textContent:`${vids[c.vi].name}: ${c.kills.length>1?SER[Math.min(c.kills.length,5)]:'убийство'} на ${c.kills[0].toFixed(1)} с`}),
+ d.append(el('input',{type:'checkbox',checked:c.on,onchange:e=>c.on=e.target.checked}),el('img',{src:c.th||'',width:96,height:54,alt:'',title:'Наведи, чтобы посмотреть',onmouseenter:e=>hov(e.target,c)}),
+  el('span',{textContent:`${vids[c.vi].name}: ${c.kills.length>1?SER[Math.min(c.kills.length,5)]:c.kills.length?'убийство':'экшен'} на ${(c.kills[0]??c.a).toFixed(1)} с`}),
   el('input',{type:'number',step:.5,value:c.a.toFixed(1),title:'Начало, с',onchange:e=>c.a=+e.target.value}),el('input',{type:'number',step:.5,value:c.b.toFixed(1),title:'Конец, с',onchange:e=>c.b=+e.target.value}),
   el('button',{className:'sm',textContent:'↑',onclick:sw(i-1)}),el('button',{className:'sm',textContent:'↓',onclick:sw(i+1)}))})}
 let AC,dest,gG,mG;
 async function renderList(list){if(!AC){AC=new AudioContext();dest=AC.createMediaStreamDestination();gG=AC.createGain();mG=AC.createGain();AC.createMediaElementSource(V).connect(gG).connect(dest);mG.connect(dest)}
  await AC.resume();gG.gain.value=+$('gvol').value;mG.gain.value=+$('mvol').value;V.muted=false;V.preservesPitch=false;
+ const sfx=tp=>{const o=AC.currentTime,gn=AC.createGain();gn.connect(dest);if(tp==='b'){const s=AC.createOscillator();s.frequency.setValueAtTime(140,o);s.frequency.exponentialRampToValueAtTime(35,o+.6);gn.gain.setValueAtTime(.9,o);gn.gain.exponentialRampToValueAtTime(.001,o+.7);s.connect(gn);s.start(o);s.stop(o+.7)}
+  else{const b=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(300,o);f.frequency.exponentialRampToValueAtTime(4000,o+.35);gn.gain.setValueAtTime(.001,o);gn.gain.linearRampToValueAtTime(.5,o+.15);gn.gain.exponentialRampToValueAtTime(.001,o+.4);s.connect(f).connect(gn);s.start(o)}};
  const cv=$('out'),vert=$('fmt').value==='v';cv.width=vert?720:1280;cv.height=vert?1280:720;const CW=cv.width,CH=cv.height,g=cv.getContext('2d');
  const mime=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
  const rec=new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]),{mimeType:mime,videoBitsPerSecond:8e6}),parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
@@ -89,11 +104,11 @@ async function renderList(list){if(!AC){AC=new AudioContext();dest=AC.createMedi
  const big=(t,y,s,a)=>{g.globalAlpha=a;g.fillStyle='#fff';g.font=`${s}px "Russo One",Impact,sans-serif`;g.textAlign='center';g.fillText(t,CW/2,y);g.globalAlpha=1};
  const card=(dur,draw)=>new Promise(r=>{const s=performance.now(),f=()=>{const p=Math.min(1,(performance.now()-s)/1000/dur);g.fillStyle='#000';g.fillRect(0,0,CW,CH);draw(p);p<1?requestAnimationFrame(f):r()};f()});
  if($('intro').checked)await card(2,p=>{const a=Math.min(p*3,1);big(nick||'KILLCUT',CH/2,CW*.09*(1.3-.3*a),a);big($('srv').value,CH/2+CW*.07,CW*.035,Math.min(p*2,1))});
- for(let n=0;n<list.length;n++){const c=list[n];st(`Монтаж клипа ${n+1} из ${list.length}`);await load(V,vids[c.vi].url);let a=c.a;const r1=vel?1.6:1,k0=c.kills[0];
-  if(beats.length){const now=out()+.15,base=Math.floor(now/music.duration)*music.duration;for(const b of [...beats,...beats.map(x=>x+music.duration)]){const want=base+b-now;if(want>=.5/slow+1){a=Math.max(0,Math.min(c.a+2,k0-.5-r1*(want-.5/slow)));break}}}
-  await seek(V,a);await V.play();
+ for(let n=0;n<list.length;n++){const c=list[n];st(`Монтаж клипа ${n+1} из ${list.length}`);await load(V,vids[c.vi].url);let a=c.a;const r1=vel?1.6:1,k0=c.kills[0]??-1e3;
+  if(beats.length&&c.kills.length){const now=out()+.15,base=Math.floor(now/music.duration)*music.duration;for(const b of [...beats,...beats.map(x=>x+music.duration)]){const want=base+b-now;if(want>=.5/slow+1){a=Math.max(0,Math.min(c.a+2,k0-.5-r1*(want-.5/slow)));break}}}
+  const play=async(a,b,rp)=>{const hit=new Set();if($('sfx').checked)sfx('w');await seek(V,a);await V.play();
   await new Promise(done=>{const tick=()=>{const t=V.currentTime;let k=k0;for(const x of c.kills)if(Math.abs(t-x)<Math.abs(t-k))k=x;const d=t-k,ki=c.kills.filter(x=>x<=t).length;
-   V.playbackRate=d>-.5&&d<.7?slow:vel?(d<0?1.6:1.25):1;const bp=pulse(),edge=Math.max(0,1-Math.min(t-a,c.b-t)/.3);let z=1+.18*Math.exp(-d*d/.3)+.04*bp,sx=0,sy=0;
+   V.playbackRate=rp?.35:d>-.5&&d<.7?slow:vel?(d<0?1.6:1.25):1;const bp=pulse(),edge=Math.max(0,1-Math.min(t-a,b-t)/.3);let z=1+.18*Math.exp(-d*d/.3)+.04*bp+(rp?.3:0),sx=0,sy=0;
    if(P!=='cine'&&d>0&&d<.5){const s=(P==='aggr'?22:10)*(1-d/.5);sx=(Math.random()-.5)*s;sy=(Math.random()-.5)*s}
    if(tr==='zoom')z+=edge*.5;if(tr==='whip'&&edge)sx+=(t-a<.3?-1:1)*edge*CW*.6;
    const s=Math.max(CW/V.videoWidth,CH/V.videoHeight)*z,W=V.videoWidth*s,H=V.videoHeight*s,X=(CW-W)/2+sx,Y=(CH-H)/2+sy;
@@ -108,7 +123,10 @@ async function renderList(list){if(!AC){AC=new AudioContext();dest=AC.createMedi
    if($('counter').checked){g.font=`${CW*.04}px "Russo One",sans-serif`;g.textAlign='left';g.fillStyle='#ffb020';g.fillText('✦ '+(count+ki),CW*.04,CH*.12)}
    if(ki>1&&t-c.kills[ki-1]<1.4)big(SER[Math.min(ki,5)],CH*.75,CW*.07,1);
    if($('wm').checked&&nick){g.font=`${CW*.022}px Rubik,sans-serif`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.6)';g.fillText(nick,CW*.96,CH*.95)}
-   bar('p2',(n+(t-a)/(c.b-a))/list.length);if(t>=c.b||V.ended){V.pause();done()}else requestAnimationFrame(tick)};tick()});count+=c.kills.length}
+   if(rp){g.fillStyle='#e8433a';g.beginPath();g.arc(CW*.92,CH*.1,CW*.012,0,7);g.fill();g.font=`${CW*.03}px "Russo One",sans-serif`;g.textAlign='right';g.fillStyle='#fff';g.fillText('REPLAY',CW*.9,CH*.115)}
+   if(!rp&&c.kills.length&&d>=0&&!hit.has(k)){hit.add(k);if($('sfx').checked)sfx('b');if($('freeze').checked){V.pause();g.filter='grayscale(.85) contrast(1.4)';g.drawImage(cv,0,0);g.filter='none';g.strokeStyle='#fff';g.lineWidth=14;g.strokeRect(7,7,CW-14,CH-14);big('ELIMINATED',CH*.55,CW*.08,1);return setTimeout(()=>V.play().then(()=>requestAnimationFrame(tick)),650)}}
+   bar('p2',(n+(t-a)/(b-a))/list.length);if(t>=b||V.ended){V.pause();done()}else requestAnimationFrame(tick)};tick()})};
+  await play(a,c.b,0);if($('replay').checked&&c.kills.length)await play(Math.max(0,k0-1.2),k0+.6,1);count+=c.kills.length}
  if($('intro').checked)await card(2.5,p=>{big(`${total} ${plural(total)}`,CH/2,CW*.08,Math.min(p*3,1));if(nick)big(nick,CH/2+CW*.08,CW*.04,Math.min(p*2,1))});
  if(ms)ms.stop();rec.stop();await new Promise(r=>rec.onstop=r);V.muted=true;return{blob:new Blob(parts,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm'}}
 $('render').onclick=async()=>{let sel=clips.filter(c=>c.on);if(!sel.length)return st('Отметь хотя бы один клип');busy(1);$('saves').textContent='';
@@ -118,10 +136,16 @@ $('render').onclick=async()=>{let sel=clips.filter(c=>c.on);if(!sel.length)retur
  bar('p2',1);busy(0);st(`Готово: ${groups.length} ${groups.length>1?'видео':'мувик'}`)};
 async function save(r){try{const dl=window.claude?await claude.use('downloads'):null;if(dl)return await dl.save({filename:r.name,data:r.blob})}catch(e){return st('Сохранение отменено')}
  el('a',{href:URL.createObjectURL(r.blob),download:r.name}).click()}
-const IDS=['rx','ry','rw','rh','nick','mode','sens','pre','post','preset','trans','fmt','slow','srv','gvol','mvol'],CBS=['vel','counter','intro','wm','batch','best'];
+const IDS=['rx','ry','rw','rh','nick','mode','sens','pre','post','preset','trans','fmt','slow','srv','gvol','mvol'],CBS=['vel','counter','intro','wm','batch','best','freeze','replay','sfx','useTeam','action','afk'];IDS.push('team');
 $('saveP').onclick=()=>{try{localStorage.setItem('killcut',JSON.stringify({s:Object.fromEntries(IDS.map(k=>[k,$(k).value])),c:Object.fromEntries(CBS.map(k=>[k,$(k).checked])),clips:clips.map(({th,...c})=>({...c,file:vids[c.vi].name}))}));st('Проект сохранён')}catch(e){st('Этот браузер не дал сохранить проект')}};
 $('loadP').onclick=async()=>{let p=null;try{p=JSON.parse(localStorage.getItem('killcut'))}catch(e){}if(!p)return st('Сохранённого проекта нет');
  IDS.forEach(k=>p.s[k]!=null&&($(k).value=p.s[k]));CBS.forEach(k=>$(k).checked=!!p.c[k]);
  clips=p.clips.map(c=>({...c,vi:vids.findIndex(v=>v.name===c.file)})).filter(c=>c.vi>=0);for(const c of clips)await thumb(c);drawClips();busy(0);
  st(clips.length?`Проект открыт: ${clips.length} клипов`:'Сначала выбери те же видеофайлы, что были в проекте, затем открой проект')};
+try{const t=localStorage.getItem('kc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('kc-theme',t)}catch(e){}};
+const SK=['preset','trans','fmt','slow','vel','counter','intro','wm','freeze','replay','sfx','gvol','mvol'];
+$('copyS').onclick=()=>{const o={};SK.forEach(k=>o[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);const s='KC1'+btoa(JSON.stringify(o));$('code').value=s;(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>st('Код стиля скопирован, отправь его другу'),()=>st('Скопируй код стиля из поля'))};
+$('applyS').onclick=()=>{try{const o=JSON.parse(atob($('code').value.trim().slice(3)));SK.forEach(k=>{if(k in o){if($(k).type==='checkbox')$(k).checked=o[k];else $(k).value=o[k]}});st('Стиль применён')}catch(e){st('Код стиля не распознан. Проверь, что скопировал его целиком')}};
+if(location.protocol==='file:')fetch('https://raw.githubusercontent.com/roanmarley/montash/main/killcut.html').then(r=>r.text()).then(t=>{const m=t.match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER)$('upd').hidden=false}).catch(()=>{});
 </script></body></html>
