@@ -2,7 +2,7 @@
 [Setup]
 AppId={{7C1E4A2B-KILLCUT-AMAZINGRP}
 AppName=KillCut
-AppVersion=1.0
+AppVersion=1.1
 AppPublisher=roanmarley
 DefaultDirName={localappdata}\KillCut
 PrivilegesRequired=lowest
@@ -11,6 +11,8 @@ OutputBaseFilename=KillCut-Setup
 DisableProgramGroupPage=yes
 WizardStyle=modern
 UninstallDisplayName=KillCut
+UninstallDisplayIcon={app}\KillCut.exe
+CloseApplications=yes
 [Languages]
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 [Tasks]
@@ -18,13 +20,13 @@ Name: "desktopicon"; Description: "Создать ярлык на рабочем
 [Dirs]
 Name: "{app}\Montages"
 [Files]
-Source: "killcut.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dist\KillCut-win32-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
-Name: "{userdesktop}\KillCut"; Filename: "{app}\killcut.html"; Tasks: desktopicon
-Name: "{userprograms}\KillCut"; Filename: "{app}\killcut.html"
+Name: "{userdesktop}\KillCut"; Filename: "{app}\KillCut.exe"; Tasks: desktopicon
+Name: "{userprograms}\KillCut"; Filename: "{app}\KillCut.exe"
 Name: "{userprograms}\Удалить KillCut"; Filename: "{uninstallexe}"
 [Run]
-Filename: "{app}\killcut.html"; Description: "Запустить KillCut"; Flags: postinstall shellexec nowait skipifsilent
+Filename: "{app}\KillCut.exe"; Description: "Запустить KillCut"; Flags: postinstall nowait skipifsilent
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 [Code]
