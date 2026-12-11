@@ -1,7 +1,6 @@
 ; Собирается автоматически на GitHub (Actions) -> KillCut-Setup.exe
-#define MyId "7C1E4A2B-KILLCUT-AMAZINGRP"
 [Setup]
-AppId={{#MyId}
+AppId={{7C1E4A2B-KILLCUT-AMAZINGRP}
 AppName=KillCut
 AppVersion=1.0
 AppPublisher=roanmarley
@@ -33,7 +32,7 @@ function InitializeSetup(): Boolean;
 var Un: String; Code: Integer;
 begin
   Result := True;
-  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#MyId}}_is1', 'UninstallString', Un) then
+  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1E4A2B-KILLCUT-AMAZINGRP}_is1', 'UninstallString', Un) then
   begin
     if MsgBox('KillCut уже установлен.'#13#13'Удалить приложение и все его папки (включая сохранённые монтажи)?', mbConfirmation, MB_YESNO) = IDYES then
     begin
