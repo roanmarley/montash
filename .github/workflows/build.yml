@@ -2,30 +2,53 @@ name: Собрать установщик
 on:
   push:
     branches: [main]
-    paths: ['killcut.html', 'KillCut.iss', 'main.js', 'package.json']
+    paths: ['killcut.html', 'KillCut.iss', 'main.js', 'package.json', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   build:
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Проверить файлы
+        run: |
+          foreach ($f in 'killcut.html','main.js','package.json','KillCut.iss') {
+            if (-not (Test-Path $f)) { Write-Host "::error::Нет файла $f в корне репозитория"; exit 1 }
+          }
+          Get-ChildItem | Format-Table Name, Length
+
+      - name: Установить зависимости
+        run: npm install --no-audit --no-fund
+
       - name: Собрать приложение
         run: |
-          npm install
           npx electron-packager . KillCut --platform=win32 --arch=x64 --out=dist --overwrite --ignore="^/(dist|Output|installer|\.github)"
+          if ($LASTEXITCODE) { Write-Host "::error::electron-packager упал"; exit $LASTEXITCODE }
+          if (-not (Test-Path dist\KillCut-win32-x64\KillCut.exe)) { Write-Host "::error::Нет dist\KillCut-win32-x64\KillCut.exe"; Get-ChildItem dist -Recurse -Depth 1; exit 1 }
+
       - name: Собрать установщик
-        shell: pwsh
         run: |
-          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          $find = { Get-ChildItem "C:\Program Files*\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+          $iscc = & $find
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = & $find
+          }
+          if (-not $iscc) { Write-Host "::error::ISCC.exe не найден после установки Inno Setup"; exit 1 }
+          Write-Host "ISCC: $iscc"
           $c = Get-Content KillCut.iss -Raw -Encoding UTF8
           [IO.File]::WriteAllText("$PWD\KillCut.iss", $c, (New-Object Text.UTF8Encoding $true))
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" KillCut.iss
-          if ($LASTEXITCODE) { exit 1 }
+          & $iscc KillCut.iss
+          if ($LASTEXITCODE) { Write-Host "::error::Inno Setup не смог собрать установщик (см. строки выше)"; exit $LASTEXITCODE }
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
