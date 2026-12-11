@@ -1,0 +1,127 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>KillCut — автомонтаж убийств Amazing RP</title>
+<meta name="claude:search" content="Браузерное приложение для автоматического монтажа игровых видео: находит убийства по килфиду, нику, звуку выстрелов и вспышкам, склеивает серии, синхронизирует с музыкой и собирает мувик с замедлением, переходами, стилями и интро. Похоже на автоматический редактор фрагмувиков для GTA RP.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a1d24;--panel:#242833;--ink:#eef0f4;--dim:#9aa1b0;--acc:#ffb020;--hit:#e8433a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Rubik,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}h1{font:400 clamp(28px,6vw,48px)/1 "Russo One",Impact,sans-serif;margin:8px 0 4px}
+p.sub{color:var(--dim);margin:0 0 20px}section{background:var(--panel);border-radius:6px;padding:16px;margin-bottom:14px;border-left:4px solid var(--acc)}
+h2{font:400 18px "Russo One",sans-serif;margin:0 0 10px}label{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;color:var(--dim)}
+input[type=number],input[type=text],select{background:var(--bg);color:var(--ink);border:1px solid #444a58;border-radius:4px;padding:4px}input[type=number]{width:64px}
+button{font:400 15px "Russo One",sans-serif;background:var(--acc);color:#1a1d24;border:0;border-radius:4px;padding:10px 18px;cursor:pointer;margin:4px 6px 4px 0}
+button.sm{padding:4px 10px;background:#444a58;color:var(--ink)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--ink)}
+canvas{max-width:100%;max-height:70vh;display:block;border-radius:4px;background:#000}.bar{height:6px;background:var(--bg);border-radius:3px;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+#clips{display:grid;gap:6px;margin-top:10px}.clip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:6px 10px;border-radius:4px}.clip img{border-radius:3px}.clip span{flex:1;min-width:160px}
+#status{color:var(--dim);margin-top:8px}
+</style></head><body><main>
+<h1>KillCut</h1><p class="sub">Загрузи записи с Amazing RP — приложение само найдёт твои убийства и смонтирует мувик.</p>
+<section><h2>1. Видео</h2><input type="file" id="files" accept="video/*" multiple>
+<div style="margin-top:10px"><canvas id="prev" width="640" height="360"></canvas></div>
+<p class="sub" style="margin:8px 0 0">Красная рамка — зона килфида. Подгони её под свой интерфейс:</p>
+<label>X% <input type="number" id="rx" value="70"></label><label>Y% <input type="number" id="ry" value="20"></label><label>Ш% <input type="number" id="rw" value="30"></label><label>В% <input type="number" id="rh" value="35"></label>
+<div><button class="sm" id="loadP">Открыть сохранённый проект</button><button class="sm" id="saveP">Сохранить проект</button></div></section>
+<section><h2>2. Поиск убийств</h2>
+<label>Твой ник <input type="text" id="nick" placeholder="Ivan_Petrov"></label>
+<label>Метод <select id="mode"><option value="both">килфид + выстрелы + попадания</option><option value="feed">только килфид</option><option value="audio">только звук выстрелов</option></select></label>
+<label>Чувствительность <input type="number" id="sens" value="5" min="1" max="10"></label><label>До убийства, с <input type="number" id="pre" value="3" step=".5"></label><label>После, с <input type="number" id="post" value="1.5" step=".5"></label>
+<div><button id="scan" disabled>Найти убийства</button></div><div class="bar"><i id="p1"></i></div>
+<p class="sub" style="margin:8px 0 0">Клипы можно отключать, менять порядок стрелками и править начало и конец в секундах.</p><div id="clips"></div></section>
+<section><h2>3. Монтаж</h2>
+<label>Стиль <select id="preset"><option value="aggr">Агрессивный</option><option value="cine">Кино</option><option value="vhs">Ретро VHS</option></select></label>
+<label>Переход <select id="trans"><option value="fade">затемнение</option><option value="zoom">зум</option><option value="whip">whip-pan</option><option value="glitch">глитч</option></select></label>
+<label>Формат <select id="fmt"><option value="h">16:9 YouTube</option><option value="v">9:16 TikTok/Shorts</option></select></label>
+<label>Замедление <input type="number" id="slow" value="0.3" step=".05" min=".1" max="1"></label>
+<label><input type="checkbox" id="vel" checked> velocity</label><label><input type="checkbox" id="counter" checked> счётчик</label><label><input type="checkbox" id="intro" checked> интро и аутро</label><label><input type="checkbox" id="wm" checked> водяной знак</label>
+<div><label>Сервер в интро <input type="text" id="srv" value="Amazing RP"></label></div>
+<div><label>Музыка <input type="file" id="music" accept="audio/*"></label><label>Громкость игры <input type="number" id="gvol" value="0.6" step=".1" min="0" max="1"></label><label>Музыки <input type="number" id="mvol" value="0.8" step=".1" min="0" max="1"></label></div>
+<div><label><input type="checkbox" id="batch"> отдельный мувик на каждое видео</label><label><input type="checkbox" id="best"> только лучший момент</label></div>
+<div><button id="render" disabled>Смонтировать</button></div><div class="bar"><i id="p2"></i></div>
+<div style="margin-top:10px"><canvas id="out" width="1280" height="720"></canvas></div><div id="saves" style="margin-top:10px"></div><div id="status"></div></section>
+</main><script>
+const $=id=>document.getElementById(id),el=(t,p)=>Object.assign(document.createElement(t),p);let vids=[],clips=[],music=null,beats=[];
+const SER=['','','DOUBLE KILL','TRIPLE KILL','QUADRA KILL','RAMPAGE'],FX={aggr:'contrast(1.25) saturate(1.4)',cine:'contrast(1.1) saturate(.9) sepia(.15)',vhs:'saturate(1.3) contrast(1.1) blur(.6px)'};
+const V=el('video',{playsInline:true,muted:true}),st=t=>$('status').textContent=t,bar=(id,f)=>$(id).style.width=Math.min(100,f*100)+'%';
+const seek=(v,t)=>new Promise(r=>{v.onseeked=()=>r();v.currentTime=t});
+const load=(v,u)=>v.src===u?Promise.resolve():new Promise((r,j)=>{v.onloadeddata=()=>r();v.onerror=()=>j('bad');v.src=u});
+const reg=()=>['rx','ry','rw','rh'].map(k=>+$(k).value/100),near=(a,t,b,f)=>a.some(s=>s>=t-b&&s<=t+f),busy=b=>{$('scan').disabled=b||!vids.length;$('render').disabled=b||!clips.length};
+const ded=(ts,gap)=>{const o=[];ts.sort((a,b)=>a-b).forEach(t=>{if(!o.length||t-o.at(-1)>gap)o.push(t)});return o};
+const plural=n=>n%10==1&&n%100!=11?'убийство':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'убийства':'убийств';
+async function preview(){if(!vids.length)return;await load(V,vids[0].url);await seek(V,Math.min(5,V.duration/2));const c=$('prev').getContext('2d');c.drawImage(V,0,0,640,360);const[x,y,w,h]=reg();c.strokeStyle='#e8433a';c.lineWidth=3;c.strokeRect(x*640,y*360,w*640,h*360)}
+$('files').onchange=e=>{vids=[...e.target.files].map(f=>({f,name:f.name,url:URL.createObjectURL(f)}));busy(0);preview()};['rx','ry','rw','rh'].forEach(k=>$(k).oninput=preview);
+const decode=async f=>{try{return await new OfflineAudioContext(1,1,44100).decodeAudioData(await f.arrayBuffer())}catch(e){return null}};
+function peaks(buf,k,gap){const d=buf.getChannelData(0),w=Math.floor(buf.sampleRate*.02),e=[];for(let i=0;i<d.length;i+=w){let s=0;for(let j=i;j<i+w&&j<d.length;j++)s+=d[j]*d[j];e.push(Math.sqrt(s/w))}
+ const m=e.reduce((a,b)=>a+b,0)/e.length,o=[];e.forEach((x,i)=>{const t=i*.02;if(x>m*k&&x>(e[i-1]||0)*1.5&&(!o.length||t-o.at(-1)>gap))o.push(t)});return o}
+$('music').onchange=async e=>{music=e.target.files[0]?await decode(e.target.files[0]):null;beats=music?peaks(music,1.4,.3):[];st(music?`Музыка загружена, долей найдено: ${beats.length}`:'Не удалось прочитать аудиофайл')};
+async function scanVideo(v,onp){await load(V,v.url);v.dur=V.duration;const c=el('canvas',{width:48,height:48}),g=c.getContext('2d',{willReadFrequently:true}),[x,y,w,h]=reg(),W=V.videoWidth,H=V.videoHeight,fd=[],red=[];let prev=null;
+ for(let t=0;t<V.duration;t+=.33){await seek(V,t);g.drawImage(V,x*W,y*H,w*W,h*H,0,0,48,48);const p=g.getImageData(0,0,48,48).data;
+  if(prev){let s=0;for(let i=0;i<p.length;i+=4)s+=Math.abs(p[i]-prev[i])+Math.abs(p[i+1]-prev[i+1]);fd.push([t,s/2304])}prev=p;
+  g.drawImage(V,W*.4,H*.4,W*.2,H*.2,0,0,16,16);const q=g.getImageData(0,0,16,16).data;let r=0;for(let i=0;i<1024;i+=4)r+=q[i]-(q[i+1]+q[i+2])/2;red.push([t,r/256]);onp(t/V.duration)}
+ const med=a=>{const s=a.map(d=>d[1]).sort((x,y)=>x-y);return s[s.length>>1]||0},k=11-$('sens').value,ft=med(fd)*(2+k*.8)+8,rt=med(red)+20+k*4;
+ return{feed:fd.filter(d=>d[1]>ft).map(d=>d[0]),hits:red.filter(d=>d[1]>rt).map(d=>d[0])}}
+let ocr=null;async function getOcr(){if(ocr!==null)return ocr;try{await new Promise((r,j)=>document.head.append(el('script',{src:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',onload:r,onerror:j})));ocr=await Tesseract.createWorker('eng+rus')}catch(e){ocr=false}return ocr}
+async function hasNick(v,t,nick){const w=await getOcr();if(!w)return true;await load(V,v.url);await seek(V,t+.4);const[x,y,ww,h]=reg(),W=V.videoWidth,H=V.videoHeight,c=el('canvas',{width:ww*W*2,height:h*H*2});
+ c.getContext('2d').drawImage(V,x*W,y*H,ww*W,h*H,0,0,c.width,c.height);const{data}=await w.recognize(c);return data.text.toLowerCase().includes(nick.toLowerCase())}
+async function thumb(c){await load(V,vids[c.vi].url);await seek(V,c.kills[0]);const t=el('canvas',{width:160,height:90});t.getContext('2d').drawImage(V,0,0,160,90);c.th=t.toDataURL('image/jpeg',.6)}
+$('scan').onclick=async()=>{busy(1);clips=[];const mode=$('mode').value,pre=+$('pre').value,post=+$('post').value,nick=$('nick').value.trim();
+ for(let i=0;i<vids.length;i++){const v=vids[i];st('Анализ: '+v.name);const buf=mode!=='feed'?await decode(v.f):null,shots=buf?peaks(buf,1+(11-$('sens').value)*.6,.08):[];let kills;
+  if(mode==='audio'){await load(V,v.url);v.dur=V.duration;kills=ded(shots,2.5)}else{const r=await scanVideo(v,p=>bar('p1',(i+p)/vids.length));kills=ded(r.feed,1.5);
+   if(mode==='both'&&(shots.length||r.hits.length))kills=kills.filter(t=>near(shots,t,2.5,.4)||near(r.hits,t,2,.5));
+   if(nick){st('Ищу ник в килфиде: '+v.name);const k2=[];for(const t of kills)if(await hasNick(v,t,nick))k2.push(t);kills=k2}}
+  let g=null;for(const t of kills){if(g&&t-g.kills.at(-1)<4)g.kills.push(t);else{g={vi:i,kills:[t],on:true};clips.push(g)}}}
+ for(const c of clips){c.a=Math.max(0,c.kills[0]-pre);c.b=Math.min(vids[c.vi].dur,c.kills.at(-1)+post);c.score=c.kills.length*10-(c.b-c.a)/10;await thumb(c)}
+ bar('p1',1);drawClips();busy(0);st((clips.length?`Найдено моментов: ${clips.length}`:'Убийств не найдено. Проверь рамку килфида, ник или подними чувствительность.')+(ocr===false?' Распознавание ника здесь недоступно — оно работает в установленной версии.':''))};
+function drawClips(){const box=$('clips');box.textContent='';clips.forEach((c,i)=>{const sw=j=>()=>{if(j>=0&&j<clips.length){[clips[i],clips[j]]=[clips[j],clips[i]];drawClips()}};
+ const d=el('div',{className:'clip'});box.append(d);
+ d.append(el('input',{type:'checkbox',checked:c.on,onchange:e=>c.on=e.target.checked}),el('img',{src:c.th||'',width:96,height:54,alt:''}),
+  el('span',{textContent:`${vids[c.vi].name}: ${c.kills.length>1?SER[Math.min(c.kills.length,5)]:'убийство'} на ${c.kills[0].toFixed(1)} с`}),
+  el('input',{type:'number',step:.5,value:c.a.toFixed(1),title:'Начало, с',onchange:e=>c.a=+e.target.value}),el('input',{type:'number',step:.5,value:c.b.toFixed(1),title:'Конец, с',onchange:e=>c.b=+e.target.value}),
+  el('button',{className:'sm',textContent:'↑',onclick:sw(i-1)}),el('button',{className:'sm',textContent:'↓',onclick:sw(i+1)}))})}
+let AC,dest,gG,mG;
+async function renderList(list){if(!AC){AC=new AudioContext();dest=AC.createMediaStreamDestination();gG=AC.createGain();mG=AC.createGain();AC.createMediaElementSource(V).connect(gG).connect(dest);mG.connect(dest)}
+ await AC.resume();gG.gain.value=+$('gvol').value;mG.gain.value=+$('mvol').value;V.muted=false;V.preservesPitch=false;
+ const cv=$('out'),vert=$('fmt').value==='v';cv.width=vert?720:1280;cv.height=vert?1280:720;const CW=cv.width,CH=cv.height,g=cv.getContext('2d');
+ const mime=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ const rec=new MediaRecorder(new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]),{mimeType:mime,videoBitsPerSecond:8e6}),parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+ rec.start(250);const t0=AC.currentTime,out=()=>AC.currentTime-t0;let ms=null;if(music){ms=AC.createBufferSource();ms.buffer=music;ms.loop=true;ms.connect(mG);ms.start()}
+ const P=$('preset').value,tr=$('trans').value,slow=+$('slow').value,vel=$('vel').checked,nick=$('nick').value.trim(),total=list.reduce((s,c)=>s+c.kills.length,0);let count=0;
+ const pulse=()=>{if(!beats.length)return 0;const o=out()%music.duration;let m=9;for(const b of beats){const d=o-b;if(d>=0&&d<m)m=d}return m<.15?1-m/.15:0};
+ const big=(t,y,s,a)=>{g.globalAlpha=a;g.fillStyle='#fff';g.font=`${s}px "Russo One",Impact,sans-serif`;g.textAlign='center';g.fillText(t,CW/2,y);g.globalAlpha=1};
+ const card=(dur,draw)=>new Promise(r=>{const s=performance.now(),f=()=>{const p=Math.min(1,(performance.now()-s)/1000/dur);g.fillStyle='#000';g.fillRect(0,0,CW,CH);draw(p);p<1?requestAnimationFrame(f):r()};f()});
+ if($('intro').checked)await card(2,p=>{const a=Math.min(p*3,1);big(nick||'KILLCUT',CH/2,CW*.09*(1.3-.3*a),a);big($('srv').value,CH/2+CW*.07,CW*.035,Math.min(p*2,1))});
+ for(let n=0;n<list.length;n++){const c=list[n];st(`Монтаж клипа ${n+1} из ${list.length}`);await load(V,vids[c.vi].url);let a=c.a;const r1=vel?1.6:1,k0=c.kills[0];
+  if(beats.length){const now=out()+.15,base=Math.floor(now/music.duration)*music.duration;for(const b of [...beats,...beats.map(x=>x+music.duration)]){const want=base+b-now;if(want>=.5/slow+1){a=Math.max(0,Math.min(c.a+2,k0-.5-r1*(want-.5/slow)));break}}}
+  await seek(V,a);await V.play();
+  await new Promise(done=>{const tick=()=>{const t=V.currentTime;let k=k0;for(const x of c.kills)if(Math.abs(t-x)<Math.abs(t-k))k=x;const d=t-k,ki=c.kills.filter(x=>x<=t).length;
+   V.playbackRate=d>-.5&&d<.7?slow:vel?(d<0?1.6:1.25):1;const bp=pulse(),edge=Math.max(0,1-Math.min(t-a,c.b-t)/.3);let z=1+.18*Math.exp(-d*d/.3)+.04*bp,sx=0,sy=0;
+   if(P!=='cine'&&d>0&&d<.5){const s=(P==='aggr'?22:10)*(1-d/.5);sx=(Math.random()-.5)*s;sy=(Math.random()-.5)*s}
+   if(tr==='zoom')z+=edge*.5;if(tr==='whip'&&edge)sx+=(t-a<.3?-1:1)*edge*CW*.6;
+   const s=Math.max(CW/V.videoWidth,CH/V.videoHeight)*z,W=V.videoWidth*s,H=V.videoHeight*s,X=(CW-W)/2+sx,Y=(CH-H)/2+sy;
+   g.filter=FX[P]+(tr==='whip'&&edge?` blur(${edge*12}px)`:'');g.drawImage(V,X,Y,W,H);g.filter='none';
+   if(P==='aggr'&&Math.abs(d)<.3){g.globalAlpha=.35;g.globalCompositeOperation='screen';g.filter='hue-rotate(120deg)';g.drawImage(V,X+12,Y,W,H);g.filter='none';g.globalCompositeOperation='source-over';g.globalAlpha=1}
+   const fl=Math.max(d>=0&&d<.35?.7*(1-d/.35):0,bp*.12);if(fl){g.fillStyle=`rgba(255,255,255,${fl})`;g.fillRect(0,0,CW,CH)}
+   const vg=g.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.35,CW/2,CH/2,Math.max(CW,CH)*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${Math.abs(d)<.8?.65:.4})`);g.fillStyle=vg;g.fillRect(0,0,CW,CH);
+   if(P==='vhs'){g.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<CH;y+=4)g.fillRect(0,y,CW,1);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,Math.random()*CH,CW,2+Math.random()*6)}
+   if(P==='cine'){g.fillStyle='#000';g.fillRect(0,0,CW,CH*.09);g.fillRect(0,CH*.91,CW,CH*.09)}
+   if(tr==='glitch'&&edge)for(let i=0;i<6;i++){const y=Math.random()*CH,h=CH*.06;g.drawImage(cv,0,y,CW,h,(Math.random()-.5)*CW*.2*edge,y,CW,h)}
+   if((tr==='fade'||tr==='zoom')&&edge){g.fillStyle=`rgba(0,0,0,${edge})`;g.fillRect(0,0,CW,CH)}
+   if($('counter').checked){g.font=`${CW*.04}px "Russo One",sans-serif`;g.textAlign='left';g.fillStyle='#ffb020';g.fillText('✦ '+(count+ki),CW*.04,CH*.12)}
+   if(ki>1&&t-c.kills[ki-1]<1.4)big(SER[Math.min(ki,5)],CH*.75,CW*.07,1);
+   if($('wm').checked&&nick){g.font=`${CW*.022}px Rubik,sans-serif`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.6)';g.fillText(nick,CW*.96,CH*.95)}
+   bar('p2',(n+(t-a)/(c.b-a))/list.length);if(t>=c.b||V.ended){V.pause();done()}else requestAnimationFrame(tick)};tick()});count+=c.kills.length}
+ if($('intro').checked)await card(2.5,p=>{big(`${total} ${plural(total)}`,CH/2,CW*.08,Math.min(p*3,1));if(nick)big(nick,CH/2+CW*.08,CW*.04,Math.min(p*2,1))});
+ if(ms)ms.stop();rec.stop();await new Promise(r=>rec.onstop=r);V.muted=true;return{blob:new Blob(parts,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm'}}
+$('render').onclick=async()=>{let sel=clips.filter(c=>c.on);if(!sel.length)return st('Отметь хотя бы один клип');busy(1);$('saves').textContent='';
+ if($('best').checked)sel=[sel.reduce((a,b)=>b.score>a.score?b:a)];
+ const groups=$('batch').checked?vids.map((v,i)=>[v.name.replace(/\.\w+$/,''),sel.filter(c=>c.vi===i)]).filter(x=>x[1].length):[['montage',sel]];
+ for(const[name,list]of groups){const r=await renderList(list);r.name=`killcut-${name}.${r.ext}`;$('saves').append(el('button',{textContent:'Скачать '+r.name,onclick:()=>save(r)}))}
+ bar('p2',1);busy(0);st(`Готово: ${groups.length} ${groups.length>1?'видео':'мувик'}`)};
+async function save(r){try{const dl=window.claude?await claude.use('downloads'):null;if(dl)return await dl.save({filename:r.name,data:r.blob})}catch(e){return st('Сохранение отменено')}
+ el('a',{href:URL.createObjectURL(r.blob),download:r.name}).click()}
+const IDS=['rx','ry','rw','rh','nick','mode','sens','pre','post','preset','trans','fmt','slow','srv','gvol','mvol'],CBS=['vel','counter','intro','wm','batch','best'];
+$('saveP').onclick=()=>{try{localStorage.setItem('killcut',JSON.stringify({s:Object.fromEntries(IDS.map(k=>[k,$(k).value])),c:Object.fromEntries(CBS.map(k=>[k,$(k).checked])),clips:clips.map(({th,...c})=>({...c,file:vids[c.vi].name}))}));st('Проект сохранён')}catch(e){st('Этот браузер не дал сохранить проект')}};
+$('loadP').onclick=async()=>{let p=null;try{p=JSON.parse(localStorage.getItem('killcut'))}catch(e){}if(!p)return st('Сохранённого проекта нет');
+ IDS.forEach(k=>p.s[k]!=null&&($(k).value=p.s[k]));CBS.forEach(k=>$(k).checked=!!p.c[k]);
+ clips=p.clips.map(c=>({...c,vi:vids.findIndex(v=>v.name===c.file)})).filter(c=>c.vi>=0);for(const c of clips)await thumb(c);drawClips();busy(0);
+ st(clips.length?`Проект открыт: ${clips.length} клипов`:'Сначала выбери те же видеофайлы, что были в проекте, затем открой проект')};
+</script></body></html>
