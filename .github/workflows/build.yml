@@ -1,1 +1,33 @@
-
+name: Собрать установщик
+on:
+  push:
+    branches: [main]
+    paths: ['killcut.html', 'KillCut.iss']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          $c = Get-Content KillCut.iss -Raw -Encoding UTF8
+          [IO.File]::WriteAllText("$PWD\KillCut.iss", $c, (New-Object Text.UTF8Encoding $true))
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" KillCut.iss
+          Compress-Archive -Path killcut.html, KillCut-Setup.bat -DestinationPath Output\KillCut-Installer.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: KillCut 1.${{ github.run_number }}
+          make_latest: true
+          body: |
+            **Скачай KillCut-Setup.exe** и запусти его.
+            Если Windows покажет «Система Windows защитила ваш компьютер» — нажми «Подробнее» → «Выполнить в любом случае».
+            Повторный запуск установщика предложит удалить KillCut со всеми папками.
+          files: |
+            Output/KillCut-Setup.exe
+            Output/KillCut-Installer.zip
