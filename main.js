@@ -4,8 +4,8 @@ const fs = require('fs');
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
-  const montages = path.join(process.env.LOCALAPPDATA || app.getPath('videos'), 'KillCut', 'Montages');
-  fs.mkdirSync(montages, { recursive: true });
+  let montages = path.join(path.dirname(process.execPath), 'Montages');
+  try { fs.mkdirSync(montages, { recursive: true }); } catch (e) { montages = app.getPath('videos'); }
   session.defaultSession.on('will-download', (e, item) => {
     item.setSaveDialogOptions({ title: 'Сохранить мувик', defaultPath: path.join(montages, item.getFilename()) });
   });

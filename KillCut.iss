@@ -28,7 +28,12 @@ Name: "{userprograms}\Удалить KillCut"; Filename: "{uninstallexe}"
 [Run]
 Filename: "{app}\KillCut.exe"; Description: "Запустить KillCut"; Flags: postinstall nowait skipifsilent
 [UninstallDelete]
-Type: filesandordirs; Name: "{app}"
+Type: filesandordirs; Name: "{app}\Montages"
+Type: filesandordirs; Name: "{localappdata}\KillCut"
+Type: filesandordirs; Name: "{userappdata}\KillCut"
+Type: files; Name: "{userdesktop}\KillCut.lnk"
+Type: files; Name: "{userprograms}\KillCut.lnk"
+Type: files; Name: "{userprograms}\Удалить KillCut.lnk"
 [Code]
 function InitializeSetup(): Boolean;
 var Un: String; Code: Integer;
@@ -40,8 +45,33 @@ begin
     begin
       Exec(RemoveQuotes(Un), '/VERYSILENT /SUPPRESSMSGBOXES', '', SW_SHOW, ewWaitUntilTerminated, Code);
       DelTree(ExpandConstant('{localappdata}\KillCut'), True, True, True);
+      DelTree(ExpandConstant('{userappdata}\KillCut'), True, True, True);
+      DeleteFile(ExpandConstant('{userdesktop}\KillCut.lnk'));
       MsgBox('KillCut полностью удалён. Запусти установщик ещё раз, чтобы установить заново.', mbInformation, MB_OK);
     end;
     Result := False;
+  end;
+end;
+
+function InitializeUninstall(): Boolean;
+var Code: Integer;
+begin
+  Exec('taskkill.exe', '/f /im KillCut.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Result := True;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var A: String;
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    A := RemoveBackslash(ExpandConstant('{app}'));
+    { папку установки удаляем целиком, но только если она называется KillCut — чтобы случайно не стереть, например, C:\Games }
+    if SameText(ExtractFileName(A), 'KillCut') then DelTree(A, True, True, True);
+    DelTree(ExpandConstant('{localappdata}\KillCut'), True, True, True);
+    DelTree(ExpandConstant('{userappdata}\KillCut'), True, True, True);
+    DeleteFile(ExpandConstant('{userdesktop}\KillCut.lnk'));
+    DeleteFile(ExpandConstant('{userprograms}\KillCut.lnk'));
+    DeleteFile(ExpandConstant('{userprograms}\Удалить KillCut.lnk'));
   end;
 end;
