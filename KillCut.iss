@@ -19,6 +19,7 @@ Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"
 [Dirs]
 Name: "{app}\Montages"
+Name: "{app}\Музыка"
 [Files]
 Source: "dist\KillCut-win32-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
