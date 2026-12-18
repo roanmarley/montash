@@ -15,9 +15,22 @@ jobs:
         with:
           node-version: 20
       - name: Собрать приложение
+        shell: pwsh
         run: |
           npm install
-          npx electron-packager . KillCut --platform=win32 --arch=x64 --out=dist --overwrite --ignore="^/(dist|Output|installer|\.github)"
+          @'
+          const packager = require('@electron/packager');
+          packager({
+            dir: '.',
+            name: 'KillCut',
+            platform: 'win32',
+            arch: 'x64',
+            out: 'dist',
+            overwrite: true,
+            ignore: [/^\/dist/, /^\/Output/, /^\/installer/, /^\/\.github/, /^\/plugins/, /\.(md|zip|iss|yml)$/i]
+          }).then(p => console.log('Собрано:', p)).catch(e => { console.error(e); process.exit(1); });
+          '@ | Set-Content -Encoding utf8 pack.js
+          node pack.js
       - name: Собрать установщик
         shell: pwsh
         run: |
