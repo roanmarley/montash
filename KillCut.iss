@@ -20,8 +20,10 @@ Name: "desktopicon"; Description: "Создать ярлык на рабочем
 [Dirs]
 Name: "{app}\Montages"
 Name: "{app}\Музыка"
+Name: "{app}\Эффекты"
 [Files]
 Source: "dist\KillCut-win32-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "plugins\*"; DestDir: "{app}\Эффекты"; Flags: ignoreversion skipifsourcedoesntexist
 [Icons]
 Name: "{userdesktop}\KillCut"; Filename: "{app}\KillCut.exe"; Tasks: desktopicon
 Name: "{userprograms}\KillCut"; Filename: "{app}\KillCut.exe"
