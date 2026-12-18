@@ -2,7 +2,7 @@ name: Собрать установщик
 on:
   push:
     branches: [main]
-    paths: ['killcut.html', 'KillCut.iss', 'main.js', 'preload.js', 'package.json']
+    paths: ['killcut.html', 'KillCut.iss', 'main.js', 'preload.js', 'package.json', 'plugins/**']
   workflow_dispatch:
 permissions:
   contents: write
